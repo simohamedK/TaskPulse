@@ -1,4 +1,4 @@
-package me.mkamli.taskpulse.dto;
+package me.mkamli.taskpulse.model;
 
 public enum ProjectStatus {
     ACTIVE, ARCHIVED

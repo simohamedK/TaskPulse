@@ -1,28 +1,42 @@
 package me.mkamli.taskpulse.model;
 
-import lombok.Getter;
-import lombok.Setter;
-import me.mkamli.taskpulse.dto.ProjectStatus;
+import jakarta.persistence.*;
+import lombok.*;
 
 @Getter
 @Setter
-
+@AllArgsConstructor
+@NoArgsConstructor
+@Entity
+@Table(name = "Projects")
+@Builder
 public class Project {
-    private int id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true, nullable = false,length = 80)
     private String name;
+
+    @Column(name = "project_key",unique = true, nullable = false,length = 10)
     private String key;
+
+    @Column(length = 500)
     private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "project_statut",nullable = false,length = 20)
     private ProjectStatus status;
 
-    public Project() {
-    }
+    @Column(name = "task_counter", nullable = false)
+    private int taskCounter=0;
 
-    public Project(int id, String name, String key, String description, ProjectStatus status) {
-        this.id = id;
-        this.name = name;
-        this.key = key;
-        this.description = description;
-        this.status = status;
+    public String nextTaskCode(){
+        this.taskCounter++;
+        return this.key+"-"+this.taskCounter;
+    }
+    public Boolean isActive(){
+        return this.status == ProjectStatus.ACTIVE;
     }
 
 
