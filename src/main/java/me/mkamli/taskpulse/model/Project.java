@@ -25,7 +25,7 @@ public class Project {
     private String description;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "project_statut",nullable = false,length = 20)
+    @Column(nullable = false,length = 20)
     private ProjectStatus status;
 
     @Column(name = "task_counter", nullable = false)
