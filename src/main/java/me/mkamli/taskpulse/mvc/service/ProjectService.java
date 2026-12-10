@@ -1,16 +1,14 @@
 package me.mkamli.taskpulse.service;
 
-import me.mkamli.taskpulse.dto.ProjectRequestDto;
-import me.mkamli.taskpulse.dto.ProjectResponseDto;
-import me.mkamli.taskpulse.dto.UpdateProjectDto;
+import me.mkamli.taskpulse.mvc.dto.ProjectRequestDto;
+import me.mkamli.taskpulse.mvc.dto.ProjectResponseDto;
+import me.mkamli.taskpulse.mvc.dto.UpdateProjectDto;
 import me.mkamli.taskpulse.model.Project;
-import me.mkamli.taskpulse.model.ProjectStatus;
 import me.mkamli.taskpulse.repository.ProjectRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @Transactional(readOnly = true)

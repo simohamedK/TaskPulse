@@ -1,7 +1,7 @@
 package me.mkamli.taskpulse.service;
 
-import me.mkamli.taskpulse.dto.ProjectRequestDto;
-import me.mkamli.taskpulse.dto.ProjectResponseDto;
+import me.mkamli.taskpulse.mvc.dto.ProjectRequestDto;
+import me.mkamli.taskpulse.mvc.dto.ProjectResponseDto;
 import me.mkamli.taskpulse.model.Project;
 import org.springframework.stereotype.Component;
 
