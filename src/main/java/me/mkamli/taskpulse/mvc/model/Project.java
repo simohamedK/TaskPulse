@@ -3,6 +3,8 @@ package me.mkamli.taskpulse.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.Instant;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -40,4 +42,11 @@ public class Project {
     }
 
 
+    @PrePersist
+    protected void onCreate(){
+        this.taskCounter=0;
+        if(this.status == null){
+            this.status = ProjectStatus.ACTIVE;
+        }
+    }
 }

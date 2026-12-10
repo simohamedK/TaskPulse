@@ -53,7 +53,7 @@ public class Task {
     private Project project;
 
     @PrePersist
-    protected void onCreate(){
+        protected void onCreate(){
         Instant now = Instant.now();
         this.createdAt = now;
         this.updatedAt = now;

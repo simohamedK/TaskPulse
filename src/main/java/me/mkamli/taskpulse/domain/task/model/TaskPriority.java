@@ -1,4 +1,4 @@
-package me.mkamli.taskpulse.model;
+package me.mkamli.taskpulse.domain.task.model;
 
 public enum TaskPriority {
     LOW,
