@@ -30,11 +30,9 @@ public class ProjectDomainService implements
         String keyNormalized = command.key().trim().toUpperCase();
         String descriptionNormalized = command.description() != null ? command.description().trim() : null;
 
-        if(nameNormalized.isEmpty() || keyNormalized.isEmpty()){
-            throw new InvalidFieldException("Name or Key cannot be empty");
-        }
+
         if(projectRepositoryPort.existsByKey(keyNormalized) || projectRepositoryPort.existsByNameIgnoreCase(nameNormalized)){
-            throw new InvalidParameterException("Project already exists");
+            throw new DuplicateResourceException("Project already exists");
         }
 
         Project project = new Project();
