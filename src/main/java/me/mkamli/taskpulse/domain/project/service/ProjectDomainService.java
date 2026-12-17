@@ -10,6 +10,7 @@ import me.mkamli.taskpulse.domain.project.port.out.ProjectRepositoryPort;
 
 import java.security.InvalidParameterException;
 import java.util.List;
+import java.util.Objects;
 
 public class ProjectDomainService implements
         CreateProjectUseCase,
@@ -85,19 +86,32 @@ public class ProjectDomainService implements
 
         String nameNormalized = command.name() != null ? command.name().trim() : "";
         String descriptionNormalized = command.description() != null ? command.description().trim() : null;
+        String keyNormalized = command.key() != null ? command.key().trim().toUpperCase() : "";
 
         if (nameNormalized.isEmpty()) {
             throw new InvalidFieldException("Name cannot be empty");
         }
+        if (keyNormalized.isEmpty()) {
+            throw new InvalidFieldException("Key cannot be empty");
+        }
+
+        boolean isKeyChanging = !Objects.equals(keyNormalized, project.getKey());
+        if (isKeyChanging && project.getTaskCounter() > 0) {
+            throw new InvalidFieldException("Key cannot be changed while project has tasks");
+        }
+
         if (projectRepositoryPort.existsByNameIgnoreCaseAndIdNot(nameNormalized, command.id())) {
             throw new DuplicateResourceException("Project already exists by name : " + nameNormalized);
         }
-        if (command.status() != null && project.getStatus() == command.status()) {
-            throw new DuplicateResourceException("Project status already exists");
+
+        if (isKeyChanging && projectRepositoryPort.existsByKeyIgnoreCaseAndIdNot(keyNormalized, command.id())) {
+            throw new DuplicateResourceException("Project already exists by key : " + keyNormalized);
         }
 
         project.setName(nameNormalized);
         project.setDescription(descriptionNormalized);
+        project.setKey(keyNormalized);
+
         if (command.status() != null) {
             project.setStatus(command.status());
         }

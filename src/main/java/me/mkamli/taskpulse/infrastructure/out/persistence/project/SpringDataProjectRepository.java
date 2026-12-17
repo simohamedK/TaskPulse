@@ -16,5 +16,8 @@ public interface SpringDataProjectRepository extends JpaRepository<ProjectJpaEnt
 
     boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 
+    boolean existsByKeyIgnoreCaseAndIdNot(String key, Long id);
+
     boolean existsByKey(String key);
+
 }

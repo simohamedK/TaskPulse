@@ -7,5 +7,5 @@ public interface UpdateProjectUseCase {
 
     Project updateProject(UpdateProjectCommand command);
 
-    record UpdateProjectCommand(Long id,String name, String description, ProjectStatus status){}
+    record UpdateProjectCommand(Long id,String name,String key, String description, ProjectStatus status){}
 }

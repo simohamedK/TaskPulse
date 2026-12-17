@@ -10,9 +10,9 @@ public interface ProjectRepositoryPort {
     Optional <Project> findById(Long id);
     Optional <Project> findByKey(String key);
     Optional <Project> findByName(String name);
-    boolean existsById(Long id);
     boolean existsByNameIgnoreCase(String name);
     boolean existsByNameIgnoreCaseAndIdNot(String name, Long excludedId);
+    boolean existsByKeyIgnoreCaseAndIdNot(String key, Long excludedId);
     boolean existsByKey(String key);
     List<Project> findAll();
 

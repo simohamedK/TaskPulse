@@ -44,10 +44,10 @@ public class ProjectJpaAdapter implements ProjectRepositoryPort {
                 .map(mapper::toProject);
     }
 
-    @Override
+   /* @Override
     public boolean existsById(Long id) {
         return springDataRepository.existsById(id);
-    }
+    }*/
 
     @Override
     public boolean existsByNameIgnoreCase(String name) {
@@ -57,6 +57,11 @@ public class ProjectJpaAdapter implements ProjectRepositoryPort {
     @Override
     public boolean existsByNameIgnoreCaseAndIdNot(String name, Long excludedId) {
         return springDataRepository.existsByNameIgnoreCaseAndIdNot(name, excludedId);
+    }
+
+    @Override
+    public boolean existsByKeyIgnoreCaseAndIdNot(String key, Long excludedId) {
+        return springDataRepository.existsByKeyIgnoreCaseAndIdNot(key, excludedId);
     }
 
     @Override
