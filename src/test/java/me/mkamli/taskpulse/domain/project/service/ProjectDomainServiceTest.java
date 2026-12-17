@@ -1,6 +1,7 @@
 package me.mkamli.taskpulse.domain.project.service;
 
 import me.mkamli.taskpulse.domain.exception.DuplicateResourceException;
+import me.mkamli.taskpulse.domain.exception.InvalidFieldException;
 import me.mkamli.taskpulse.domain.exception.ResourceNotFoundException;
 import me.mkamli.taskpulse.domain.project.model.Project;
 import me.mkamli.taskpulse.domain.project.model.ProjectStatus;
@@ -28,15 +29,20 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class ProjectDomainServiceTest {
 
-    // Port de sortie simulé : le domaine ne touche pas à la base de données
     @Mock
     private ProjectRepositoryPort projectRepositoryPort;
 
-    // Service métier testé : Mockito lui injecte le mock via son constructeur
     @InjectMocks
     private ProjectDomainService projectDomainService;
 
-    private Project buildProject(Long id, String name, String key, String description, ProjectStatus status, int taskCounter) {
+    private Project buildProject(
+            Long id,
+            String name,
+            String key,
+            String description,
+            ProjectStatus status,
+            int taskCounter
+    ) {
         Project project = new Project();
         project.setId(id);
         project.setName(name);
@@ -242,12 +248,13 @@ class ProjectDomainServiceTest {
     // ==================== updateProject ====================
 
     @Test
-    void should_update_project_when_id_exists_and_name_not_duplicated() {
+    void should_update_project_when_id_exists_and_name_and_key_are_valid() {
         // Arrange
         Project existing = buildProject(1L, "Old Name", "TP", "Old Desc", ProjectStatus.ACTIVE, 1);
         UpdateProjectCommand command = new UpdateProjectCommand(
                 1L,
                 "New Name",
+                "TP",
                 "New Desc",
                 ProjectStatus.ARCHIVED
         );
@@ -262,16 +269,99 @@ class ProjectDomainServiceTest {
 
         // Assert
         assertEquals("New Name", result.getName());
+        assertEquals("TP", result.getKey());
         assertEquals("New Desc", result.getDescription());
         assertEquals(ProjectStatus.ARCHIVED, result.getStatus());
         verify(projectRepositoryPort).save(any(Project.class));
     }
 
     @Test
+    void should_update_key_when_task_counter_is_zero_and_key_is_unique() {
+        // Arrange
+        Project existing = buildProject(1L, "TaskPulse", "TPC", "Desc", ProjectStatus.ACTIVE, 0);
+        UpdateProjectCommand command = new UpdateProjectCommand(
+                1L,
+                "TaskPulse",
+                "tp2",
+                "Desc",
+                ProjectStatus.ACTIVE
+        );
+        Project saved = buildProject(1L, "TaskPulse", "TP2", "Desc", ProjectStatus.ACTIVE, 0);
+
+        when(projectRepositoryPort.findById(1L)).thenReturn(Optional.of(existing));
+        when(projectRepositoryPort.existsByNameIgnoreCaseAndIdNot("TaskPulse", 1L)).thenReturn(false);
+        when(projectRepositoryPort.existsByKeyIgnoreCaseAndIdNot("TP2", 1L)).thenReturn(false);
+        when(projectRepositoryPort.save(any(Project.class))).thenReturn(saved);
+
+        // Act
+        Project result = projectDomainService.updateProject(command);
+
+        // Assert
+        assertEquals("TP2", result.getKey());
+        verify(projectRepositoryPort).save(any(Project.class));
+    }
+
+    @Test
+    void should_throw_invalid_field_exception_and_not_modify_fields_when_changing_key_with_tasks() {
+        // Arrange
+        Project existing = buildProject(1L, "Old Name", "TPC", "Old Desc", ProjectStatus.ACTIVE, 3);
+        UpdateProjectCommand command = new UpdateProjectCommand(
+                1L,
+                "New Name",
+                "NEWKEY",
+                "New Desc",
+                ProjectStatus.ARCHIVED
+        );
+
+        when(projectRepositoryPort.findById(1L)).thenReturn(Optional.of(existing));
+
+        // Act & Assert
+        assertThrows(
+                InvalidFieldException.class,
+                () -> projectDomainService.updateProject(command)
+        );
+        assertEquals("Old Name", existing.getName());
+        assertEquals("TPC", existing.getKey());
+        assertEquals("Old Desc", existing.getDescription());
+        assertEquals(ProjectStatus.ACTIVE, existing.getStatus());
+        verify(projectRepositoryPort, never()).save(any(Project.class));
+    }
+
+    @Test
+    void should_throw_duplicate_exception_when_new_key_already_exists_on_update() {
+        // Arrange
+        Project existing = buildProject(1L, "TaskPulse", "TPC", "Desc", ProjectStatus.ACTIVE, 0);
+        UpdateProjectCommand command = new UpdateProjectCommand(
+                1L,
+                "TaskPulse",
+                "TAKEN",
+                "Desc",
+                ProjectStatus.ACTIVE
+        );
+
+        when(projectRepositoryPort.findById(1L)).thenReturn(Optional.of(existing));
+        when(projectRepositoryPort.existsByNameIgnoreCaseAndIdNot("TaskPulse", 1L)).thenReturn(false);
+        when(projectRepositoryPort.existsByKeyIgnoreCaseAndIdNot("TAKEN", 1L)).thenReturn(true);
+
+        // Act & Assert
+        assertThrows(
+                DuplicateResourceException.class,
+                () -> projectDomainService.updateProject(command)
+        );
+        verify(projectRepositoryPort, never()).save(any(Project.class));
+    }
+
+    @Test
     void should_throw_duplicate_exception_when_updated_name_belongs_to_another_project() {
         // Arrange
         Project existing = buildProject(1L, "Old Name", "TP", "Desc", ProjectStatus.ACTIVE, 0);
-        UpdateProjectCommand command = new UpdateProjectCommand(1L, "Taken Name", "Desc", ProjectStatus.ACTIVE);
+        UpdateProjectCommand command = new UpdateProjectCommand(
+                1L,
+                "Taken Name",
+                "TP",
+                "Desc",
+                ProjectStatus.ACTIVE
+        );
 
         when(projectRepositoryPort.findById(1L)).thenReturn(Optional.of(existing));
         when(projectRepositoryPort.existsByNameIgnoreCaseAndIdNot("Taken Name", 1L)).thenReturn(true);
