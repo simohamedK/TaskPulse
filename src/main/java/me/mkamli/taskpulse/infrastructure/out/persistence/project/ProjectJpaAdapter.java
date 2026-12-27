@@ -3,6 +3,7 @@ package me.mkamli.taskpulse.infrastructure.out.persistence.project;
 import me.mkamli.taskpulse.domain.project.model.Project;
 import me.mkamli.taskpulse.domain.project.port.out.ProjectRepositoryPort;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -75,5 +76,24 @@ public class ProjectJpaAdapter implements ProjectRepositoryPort {
                 .stream()
                 .map(mapper::toProject)
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public boolean deleteById(Long id) {
+        if (!springDataRepository.existsById(id)) {
+            return false;
+        }
+        springDataRepository.deleteById(id);
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public boolean deleteByKey(String key) {
+        if (key == null || key.isBlank()) {
+            return false;
+        }
+        return springDataRepository.deleteByKeyIgnoreCase(key.trim().toUpperCase()) > 0;
     }
 }

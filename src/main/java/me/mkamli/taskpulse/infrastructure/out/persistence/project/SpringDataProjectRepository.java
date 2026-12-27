@@ -20,4 +20,5 @@ public interface SpringDataProjectRepository extends JpaRepository<ProjectJpaEnt
 
     boolean existsByKey(String key);
 
+    long deleteByKeyIgnoreCase(String key);
 }
