@@ -16,7 +16,9 @@ public class ProjectDomainService implements
         CreateProjectUseCase,
         GetProjectUseCase,
         UpdateProjectUseCase,
-        UpdateProjectStatusUseCase{
+        UpdateProjectStatusUseCase,
+        DeleteProjectUseCase
+{
 
     private final ProjectRepositoryPort projectRepositoryPort;
 
@@ -117,5 +119,33 @@ public class ProjectDomainService implements
         }
 
         return projectRepositoryPort.save(project);
+    }
+
+    @Override
+    public boolean deleteById(Long id) {
+        Project project = getById(id);
+        if(project==null){
+            throw new ResourceNotFoundException("No such project by ID : " + id);
+        }
+        if(project.getTaskCounter()>0){
+            throw new InvalidFieldException("Project has tasks");
+        }
+
+        return projectRepositoryPort.deleteById(id);
+    }
+
+    @Override
+    public boolean deleteByKey(String key) {
+        Project project = getByKey(key);
+        if(project==null){
+            throw new ResourceNotFoundException("No such project by key : " + key);
+        }
+
+        if(project.getTaskCounter()>0){
+            throw new InvalidFieldException("Project has tasks");
+        }
+
+        return projectRepositoryPort.deleteByKey(key);
+        //ou return projectRepositoryPort.deleteById(project.getId());
     }
 }

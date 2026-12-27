@@ -15,5 +15,6 @@ public interface ProjectRepositoryPort {
     boolean existsByKeyIgnoreCaseAndIdNot(String key, Long excludedId);
     boolean existsByKey(String key);
     List<Project> findAll();
-
+    boolean deleteById(Long id);
+    boolean deleteByKey(String key);
 }
